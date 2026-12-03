@@ -51,3 +51,29 @@ export async function getReal() {
 
   return res.json();
 }
+
+export async function getPesoChileno() {
+  const res = await fetch(`${BASE_URL}/cotizaciones/clp`, {
+    cache: isDev ? "no-store" : undefined,
+    next: { revalidate: isDev ? 0 : 60 },
+  });
+
+  if (!res.ok) {
+    throw new Error("Error obteniendo peso chileno");
+  }
+
+  return res.json();
+}
+
+export async function getPesoUruguayo() {
+  const res = await fetch(`${BASE_URL}/cotizaciones/uyu`, {
+    cache: isDev ? "no-store" : undefined,
+    next: { revalidate: isDev ? 0 : 60 },
+  });
+
+  if (!res.ok) {
+    throw new Error("Error obteniendo peso uruguayo");
+  }
+
+  return res.json();
+}

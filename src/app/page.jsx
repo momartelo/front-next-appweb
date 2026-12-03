@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import CardSkeleton from "./components/CardSkeleton";
 import DolaresSection from "./sections/DolaresSection";
 import MonedasSection from "./sections/MonedasSection";
+import CombustiblesSection from "./sections/CombustiblesSection";
 import InflacionSection from "./sections/InflacionSection";
 import IndicesSection from "./sections/IndicesSection";
 import CACSection from "./sections/CACSection";
@@ -34,9 +35,9 @@ async function ShareButtonWrapper() {
 export default function Dashboard() {
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-3 py-4 sm:space-y-5 sm:px-5 sm:py-6">
-      <section className="grid grid-cols-1 items-start gap-4 min-[800px]:grid-cols-2">
-        {/* Columna izquierda (>= 800px): Dólares y debajo Monedas */}
-        <div className="contents min-[800px]:flex min-[800px]:flex-col min-[800px]:gap-4">
+      <section className="grid grid-cols-1 gap-4 min-[800px]:grid-cols-2 min-[800px]:items-stretch">
+        {/* Columna 1 (>= 800px): Dólares, Monedas arriba e Inflación alineada abajo */}
+        <div className="contents min-[800px]:flex min-[800px]:h-full min-[800px]:flex-col min-[800px]:gap-4">
           <Suspense fallback={<CardSkeleton title="Dólares" />}>
             <DolaresSection />
           </Suspense>
@@ -44,21 +45,31 @@ export default function Dashboard() {
           <Suspense fallback={<CardSkeleton title="Euro / Real" />}>
             <MonedasSection />
           </Suspense>
+
+          <div className="contents min-[800px]:mt-auto min-[800px]:block">
+            <Suspense fallback={<CardSkeleton title="Inflación" />}>
+              <InflacionSection />
+            </Suspense>
+          </div>
         </div>
 
-        {/* Columna derecha (>= 800px): Inflación, CAC e Índices */}
-        <div className="contents min-[800px]:flex min-[800px]:flex-col min-[800px]:gap-4">
+        {/* Columna 2 (>= 800px): Índice CAC, Combustibles arriba e Índices alineada abajo */}
+        <div className="contents min-[800px]:flex min-[800px]:h-full min-[800px]:flex-col min-[800px]:gap-4">
           <Suspense fallback={<CardSkeleton title="Índice CAC" />}>
             <CACSection />
           </Suspense>
 
-          <Suspense fallback={<CardSkeleton title="Inflación" />}>
-            <InflacionSection />
-          </Suspense>
+          <div className="contents min-[800px]:flex min-[800px]:flex-1 min-[800px]:flex-col">
+            <Suspense fallback={<CardSkeleton title="Combustibles · MdP" />}>
+              <CombustiblesSection />
+            </Suspense>
+          </div>
 
-          <Suspense fallback={<CardSkeleton title="Índices" />}>
-            <IndicesSection />
-          </Suspense>
+          <div className="contents min-[800px]:mt-auto min-[800px]:block">
+            <Suspense fallback={<CardSkeleton title="Índices" />}>
+              <IndicesSection />
+            </Suspense>
+          </div>
         </div>
       </section>
     </main>

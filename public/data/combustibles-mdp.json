@@ -1,0 +1,137 @@
+{
+  "ciudad": "Mar del Plata",
+  "historico": [
+    {
+      "fecha": "2025-12-03",
+      "banderas": {
+        "ypf": {
+          "super": 1150,
+          "premium": 1520,
+          "gasoil": 1280,
+          "gasoilPremium": 1510,
+          "fecha": "2025-12-03"
+        },
+        "shell": {
+          "super": 1290,
+          "premium": 1560,
+          "gasoil": 1320,
+          "gasoilPremium": 1550,
+          "fecha": "2025-12-03"
+        },
+        "axion": {
+          "super": 1275,
+          "premium": 1545,
+          "gasoil": 1310,
+          "gasoilPremium": 1540,
+          "fecha": "2025-12-03"
+        },
+        "puma": {
+          "super": 1260,
+          "premium": 1530,
+          "gasoil": 1295,
+          "gasoilPremium": 1525,
+          "fecha": "2025-12-03"
+        }
+      }
+    },
+    {
+      "fecha": "2026-09-23",
+      "banderas": {
+        "ypf": {
+          "super": 2145,
+          "premium": 2349,
+          "gasoil": 2199,
+          "gasoilPremium": 2385,
+          "fecha": "2026-09-23"
+        },
+        "shell": {
+          "super": 2279,
+          "premium": 2561,
+          "gasoil": 2399,
+          "gasoilPremium": 2599,
+          "fecha": "2026-09-23"
+        },
+        "axion": {
+          "super": 2179,
+          "premium": 2469,
+          "gasoil": 2289,
+          "gasoilPremium": 2459,
+          "fecha": "2026-09-23"
+        },
+        "puma": {
+          "super": 2206,
+          "premium": 2498,
+          "gasoil": 2394,
+          "gasoilPremium": 2560,
+          "fecha": "2026-09-23"
+        }
+      }
+    },
+    {
+      "fecha": "2026-10-20",
+      "banderas": {
+        "ypf": {
+          "super": 2194,
+          "premium": 2391,
+          "gasoil": 2310,
+          "gasoilPremium": 2532,
+          "fecha": "2026-10-20"
+        },
+        "shell": {
+          "super": 2279,
+          "premium": 2561,
+          "gasoil": 2399,
+          "gasoilPremium": 2599,
+          "fecha": "2026-09-23"
+        },
+        "axion": {
+          "super": 2179,
+          "premium": 2469,
+          "gasoil": 2289,
+          "gasoilPremium": 2459,
+          "fecha": "2026-09-23"
+        },
+        "puma": {
+          "super": 2206,
+          "premium": 2498,
+          "gasoil": 2394,
+          "gasoilPremium": 2560,
+          "fecha": "2026-09-23"
+        }
+      }
+    },
+    {
+      "fecha": "2026-11-18",
+      "banderas": {
+        "ypf": {
+          "super": 2219,
+          "premium": 2425,
+          "gasoil": 2349,
+          "gasoilPremium": 2569,
+          "fecha": "2026-11-18"
+        },
+        "shell": {
+          "super": 2279,
+          "premium": 2561,
+          "gasoil": 2399,
+          "gasoilPremium": 2599,
+          "fecha": "2026-09-23"
+        },
+        "axion": {
+          "super": 2179,
+          "premium": 2469,
+          "gasoil": 2289,
+          "gasoilPremium": 2459,
+          "fecha": "2026-09-23"
+        },
+        "puma": {
+          "super": 2206,
+          "premium": 2498,
+          "gasoil": 2394,
+          "gasoilPremium": 2560,
+          "fecha": "2026-09-23"
+        }
+      }
+    }
+  ]
+}

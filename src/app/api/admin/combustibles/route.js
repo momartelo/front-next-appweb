@@ -1,122 +1,238 @@
 import { kv } from "@vercel/kv";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
+import { KV_COMBUSTIBLES_KEY, tieneKV } from "../../../lib/combustibles";
 
-function tieneCredencialesKV() {
-  return Boolean(
-    process.env.KV_REST_API_URL &&
-    process.env.KV_REST_API_TOKEN &&
-    process.env.KV_REST_API_URL.startsWith("https://"),
+const BANDERAS_KEYS = ["ypf", "shell", "axion", "puma"];
+const PRODUCTOS_KEYS = ["super", "premium", "gasoil", "gasoilPremium"];
+
+const COMBUSTIBLES_JSON_PATH = path.join(
+  process.cwd(),
+  "public",
+  "data",
+  "combustibles-mdp.json",
+);
+
+function ordenarHistorico(historico = []) {
+  return [...(Array.isArray(historico) ? historico : [])].sort((a, b) =>
+    String(a?.fecha || "").localeCompare(String(b?.fecha || "")),
   );
 }
 
-function getLocalOverrides() {
-  try {
-    const filePath = path.join(
-      process.cwd(),
-      "public",
-      "data",
-      "overrides.json",
-    );
-    const raw = fs.readFileSync(filePath, "utf8");
-    return JSON.parse(raw);
-  } catch (err) {
-    return {};
-  }
-}
+function mergeBanderasConHistorial(
+  prevBanderas = {},
+  incomingBanderas = {},
+  fechaCarga,
+  fechaRegistroPrevio = null,
+) {
+  const resultado = {};
 
-// 👉 GET - Traer overrides desde KV (o desde el JSON local si no hay KV)
-export async function GET() {
-  try {
-    let data = null;
+  for (const bandera of BANDERAS_KEYS) {
+    const prev = prevBanderas[bandera] ?? {};
+    const fechaBasePrevia = prev.fecha || fechaRegistroPrevio || fechaCarga;
+    const next = incomingBanderas[bandera];
 
-    if (tieneCredencialesKV()) {
-      try {
-        data = await kv.get("combustibles_overrides");
-      } catch (e) {
-        console.warn("⚠️ No se pudo leer KV, usando archivo local:", e.message);
+    if (!next || typeof next !== "object") {
+      resultado[bandera] = {
+        ...prev,
+        fecha: fechaBasePrevia,
+      };
+      continue;
+    }
+
+    const huboCambioPrecio = PRODUCTOS_KEYS.some((campo) => {
+      const tieneValorNuevo =
+        next[campo] !== undefined && next[campo] !== null && next[campo] !== "";
+      if (!tieneValorNuevo) return false;
+
+      const valorPrevio =
+        prev[campo] !== undefined && prev[campo] !== null && prev[campo] !== ""
+          ? Number(prev[campo])
+          : null;
+
+      return Number(next[campo]) !== valorPrevio;
+    });
+
+    const merged = { ...prev };
+    for (const campo of PRODUCTOS_KEYS) {
+      if (
+        next[campo] !== undefined &&
+        next[campo] !== null &&
+        next[campo] !== ""
+      ) {
+        merged[campo] = Number(next[campo]);
       }
     }
 
-    if (!data) {
-      data = getLocalOverrides();
+    if (huboCambioPrecio) {
+      merged.fecha = fechaCarga;
+    } else {
+      merged.fecha = prev.fecha || fechaRegistroPrevio || fechaCarga;
     }
 
-    return NextResponse.json(data || {});
-  } catch (error) {
-    console.error("Error en GET /api/admin/combustibles:", error);
-    return NextResponse.json({ error: "Error interno" }, { status: 500 });
+    resultado[bandera] = merged;
   }
+
+  return resultado;
 }
 
-// 👉 POST - Guardar overrides
+function leerFallbackLocal() {
+  try {
+    if (fs.existsSync(COMBUSTIBLES_JSON_PATH)) {
+      const raw = fs.readFileSync(COMBUSTIBLES_JSON_PATH, "utf8");
+      const parsed = JSON.parse(raw);
+      return {
+        ciudad: parsed?.ciudad || "Mar del Plata",
+        historico: ordenarHistorico(parsed?.historico),
+      };
+    }
+  } catch (fsReadError) {
+    console.error("[Error leyendo JSON local]:", fsReadError);
+  }
+
+  return {
+    ciudad: "Mar del Plata",
+    historico: [],
+  };
+}
+
+async function leerStoreActual() {
+  if (tieneKV()) {
+    try {
+      const stored = await kv.get(KV_COMBUSTIBLES_KEY);
+      if (stored && Array.isArray(stored.historico)) {
+        return {
+          ciudad: stored.ciudad || "Mar del Plata",
+          historico: ordenarHistorico(stored.historico),
+        };
+      }
+    } catch (kvReadError) {
+      console.error("[KV get error]:", kvReadError);
+    }
+  }
+
+  return leerFallbackLocal();
+}
+
+export async function GET() {
+  const data = await leerStoreActual();
+  return NextResponse.json(data);
+}
+
 export async function POST(req) {
   try {
     const body = await req.json();
-    const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+    const adminPassword = (
+      process.env.ADMIN_PASSWORD ||
+      process.env.ADMIN_PANEL_PASS ||
+      ""
+    ).trim();
+    const passwordRecibida =
+      typeof body?.password === "string" ? body.password.trim() : "";
 
-    if (body.password !== adminPassword) {
+    if (!adminPassword || passwordRecibida !== adminPassword) {
       return NextResponse.json(
         { error: "Contraseña incorrecta" },
         { status: 401 },
       );
     }
 
-    let kvSaved = false;
+    const ultimoDelEditor = Array.isArray(body?.data?.historico)
+      ? ordenarHistorico(body.data.historico).at(-1)
+      : null;
 
-    // 1. Intentar guardar en KV si está configurado
-    if (tieneCredencialesKV()) {
+    const fechaRaw = body?.fecha || ultimoDelEditor?.fecha;
+    const banderasRaw = body?.banderas || ultimoDelEditor?.banderas;
+
+    if (!fechaRaw || !banderasRaw || typeof banderasRaw !== "object") {
+      return NextResponse.json(
+        { error: "Faltan datos obligatorios (fecha y banderas)" },
+        { status: 400 },
+      );
+    }
+
+    const fechaNormalizada = String(fechaRaw).slice(0, 10);
+    const storeActual = await leerStoreActual();
+
+    const historialBase = Array.isArray(body?.data?.historico)
+      ? ordenarHistorico(body.data.historico)
+      : storeActual.historico;
+
+    // Tomamos el último registro estrictamente anterior a `fechaNormalizada`
+    // (priorizando el store previo para no perder la fecha real de las banderas sin cambios)
+    const candidatosPrevios = ordenarHistorico([
+      ...storeActual.historico.filter((item) => item.fecha < fechaNormalizada),
+      ...historialBase.filter((item) => item.fecha < fechaNormalizada),
+    ]);
+
+    const registroPrevio = candidatosPrevios.at(-1);
+
+    const banderasCompletas = mergeBanderasConHistorial(
+      registroPrevio?.banderas,
+      banderasRaw,
+      fechaNormalizada,
+      registroPrevio?.fecha || null,
+    );
+
+    const nuevoRegistro = {
+      fecha: fechaNormalizada,
+      banderas: banderasCompletas,
+    };
+
+    const sinMismaFecha = historialBase.filter(
+      (item) => item.fecha !== fechaNormalizada,
+    );
+
+    const nuevoHistorico = ordenarHistorico([...sinMismaFecha, nuevoRegistro]);
+
+    const payloadFinal = {
+      ciudad: body?.data?.ciudad || storeActual.ciudad || "Mar del Plata",
+      historico: nuevoHistorico,
+    };
+
+    let kvSaved = false;
+    if (tieneKV()) {
       try {
-        await kv.set("combustibles_overrides", body.data);
+        await kv.set(KV_COMBUSTIBLES_KEY, payloadFinal);
         kvSaved = true;
-      } catch (e) {
-        console.warn(
-          "⚠️ No se pudo guardar en KV (¿sin internet o red bloqueada?):",
-          e.message,
-        );
+      } catch (kvSetError) {
+        console.error("[KV set error]:", kvSetError);
       }
     }
 
-    // 2. Guardar en el JSON local en entorno de desarrollo
     let localSaved = false;
     if (process.env.NODE_ENV !== "production") {
-      try {
-        const dirPath = path.join(process.cwd(), "public", "data");
-        const filePath = path.join(dirPath, "overrides.json");
-
-        // Aseguramos que la carpeta exista antes de escribir
-        if (!fs.existsSync(dirPath)) {
-          fs.mkdirSync(dirPath, { recursive: true });
-        }
-
-        fs.writeFileSync(filePath, JSON.stringify(body.data, null, 2), "utf8");
-        localSaved = true;
-      } catch (err) {
-        console.warn(
-          "⚠️ No se pudo escribir en el archivo local overrides.json:",
-          err.message,
-        );
-      }
+      fs.mkdirSync(path.dirname(COMBUSTIBLES_JSON_PATH), { recursive: true });
+      fs.writeFileSync(
+        COMBUSTIBLES_JSON_PATH,
+        JSON.stringify(payloadFinal, null, 2),
+        "utf8",
+      );
+      localSaved = true;
     }
 
-    // Si falló KV en producción y tampoco se pudo guardar localmente
     if (process.env.NODE_ENV === "production" && !kvSaved) {
       return NextResponse.json(
-        { error: "Error al conectar con la base de datos en la nube (KV)" },
+        { error: "No se pudo guardar en Vercel KV" },
         { status: 500 },
       );
     }
 
+    revalidatePath("/");
+
     return NextResponse.json({
-      success: true,
-      savedInKV: kvSaved,
-      savedLocal: localSaved,
+      ok: true,
+      totalRegistros: nuevoHistorico.length,
+      ultimoRegistro: nuevoRegistro,
+      kvSaved,
+      localSaved,
     });
   } catch (error) {
-    console.error("Error en POST /api/admin/combustibles:", error);
+    console.error("[POST /api/admin/combustibles error]:", error);
     return NextResponse.json(
-      { error: "Error interno en el servidor" },
+      { error: error?.message || "Error interno al guardar" },
       { status: 500 },
     );
   }
