@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 
+const emptySubscribe = () => () => {};
+
+function useIsMounted() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+}
+
 export default function Nav() {
   const { theme, setTheme, systemTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsMounted();
 
   const currentTheme = theme === "system" ? systemTheme : theme;
 
@@ -37,8 +45,8 @@ export default function Nav() {
             onClick={() => setTheme(currentTheme === "dark" ? "light" : "dark")}
             className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition focus:outline-none focus-visible:outline-none ${
               currentTheme === "dark"
-                ? "bg-sky-500 text-sky-300 hover:bg-sky-400/30"
-                : "bg-blue-800 text-white hover:bg-blue-900"
+                ? "bg-sky-600 text-sky-300 "
+                : "bg-blue-800 text-white "
             }`}
             aria-label="Cambiar tema"
             title={
