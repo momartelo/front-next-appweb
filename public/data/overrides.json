@@ -1,0 +1,90 @@
+{
+  "ypf": {
+    "nafta": {
+      "super": {
+        "precio": 2138,
+        "fecha": "2026-09-09"
+      },
+      "premium": {
+        "precio": 1928,
+        "fecha": "2026-02-11"
+      }
+    },
+    "gasoil": {
+      "comun": {
+        "precio": 2206,
+        "fecha": "2026-09-09"
+      },
+      "premium": {
+        "precio": 2317,
+        "fecha": "2026-09-09"
+      }
+    }
+  },
+  "shell": {
+    "nafta": {
+      "super": {
+        "precio": 8878,
+        "fecha": "2026-03-04"
+      },
+      "premium": {
+        "precio": 7777,
+        "fecha": "2020-03-03"
+      }
+    },
+    "gasoil": {
+      "comun": {
+        "precio": 340,
+        "fecha": "2020-03-03"
+      },
+      "premium": {
+        "precio": 490,
+        "fecha": "2020-03-03"
+      }
+    }
+  },
+  "axion": {
+    "nafta": {
+      "super": {
+        "precio": 1280,
+        "fecha": "2020-01-03"
+      },
+      "premium": {
+        "precio": 1460,
+        "fecha": "2020-01-03"
+      }
+    },
+    "gasoil": {
+      "comun": {
+        "precio": 1330,
+        "fecha": "2020-01-03"
+      },
+      "premium": {
+        "precio": 1485,
+        "fecha": "2020-01-03"
+      }
+    }
+  },
+  "puma": {
+    "nafta": {
+      "super": {
+        "precio": 1285,
+        "fecha": "2020-01-03"
+      },
+      "premium": {
+        "precio": 1465,
+        "fecha": "2020-01-03"
+      }
+    },
+    "gasoil": {
+      "comun": {
+        "precio": 1335,
+        "fecha": "2020-01-03"
+      },
+      "premium": {
+        "precio": 1490,
+        "fecha": "2020-01-03"
+      }
+    }
+  }
+}
