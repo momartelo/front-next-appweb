@@ -5,18 +5,18 @@ import Card from "../components/Card";
 import { formatPeriodoCAC } from "../lib/date";
 
 const MESES = [
-  { value: "01", label: "Ene" },
-  { value: "02", label: "Feb" },
-  { value: "03", label: "Mar" },
-  { value: "04", label: "Abr" },
-  { value: "05", label: "May" },
-  { value: "06", label: "Jun" },
-  { value: "07", label: "Jul" },
-  { value: "08", label: "Ago" },
-  { value: "09", label: "Sep" },
-  { value: "10", label: "Oct" },
-  { value: "11", label: "Nov" },
-  { value: "12", label: "Dic" },
+  { value: "01", label: "Enero" },
+  { value: "02", label: "Febrero" },
+  { value: "03", label: "Marzo" },
+  { value: "04", label: "Abril" },
+  { value: "05", label: "Mayo" },
+  { value: "06", label: "Junio" },
+  { value: "07", label: "Julio" },
+  { value: "08", label: "Agosto" },
+  { value: "09", label: "Septiembre" },
+  { value: "10", label: "Octubre" },
+  { value: "11", label: "Noviembre" },
+  { value: "12", label: "Diciembre" },
 ];
 
 function getYearMonth(period) {
@@ -146,7 +146,6 @@ export default function CACCardClient({ historico = [] }) {
       return;
     }
 
-    // Si ese mes no está cargado en ese año, busca el mes más cercano dentro del mismo año
     const candidates = historico
       .map((item, idx) => ({ ym: getYearMonth(item?.period), idx }))
       .filter((entry) => entry.ym?.year === nextYear);
@@ -183,7 +182,10 @@ export default function CACCardClient({ historico = [] }) {
       <Card title="Índice CAC">
         {/* Selector compacto de Mes y Año */}
         {ymActual && years.length > 0 && (
-          <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-2.5 py-1.5 dark:bg-neutral-900/70">
+          <>
+          <p className="text-xs text-center mb-2">Elija mes y año para ver el indice correspondiente</p>
+          <div className="mb-3 flex items-center justify-center gap-2 rounded-lg border border-gray-200/70 bg-gray-50/80 px-2.5 py-1.5 dark:border-neutral-800 dark:bg-neutral-900/60">
+
             <div className="flex items-center gap-1.5">
               <select
                 aria-label="Mes CAC"
@@ -191,7 +193,7 @@ export default function CACCardClient({ historico = [] }) {
                 onChange={(e) =>
                   handleSelectPeriod(e.target.value, ymActual.year)
                 }
-                className="cursor-pointer rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                className="cursor-pointer rounded-lg border border-gray-200/80 bg-white px-2 py-1 text-xs font-medium text-gray-700 transition-colors hover:border-gray-300 focus:border-blue-500/50 focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:border-neutral-700/80 dark:bg-neutral-800/90 dark:text-gray-200 dark:hover:border-neutral-600"
               >
                 {MESES.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -206,7 +208,7 @@ export default function CACCardClient({ historico = [] }) {
                 onChange={(e) =>
                   handleSelectPeriod(ymActual.month, e.target.value)
                 }
-                className="cursor-pointer rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-700 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200"
+                className="cursor-pointer rounded-lg border border-gray-200/80 bg-white px-2 py-1 text-xs font-medium text-gray-700 transition-colors hover:border-gray-300 focus:border-blue-500/50 focus:outline-none focus:ring-2 focus:ring-blue-500/15 dark:border-neutral-700/80 dark:bg-neutral-800/90 dark:text-gray-200 dark:hover:border-neutral-600"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>
@@ -220,12 +222,13 @@ export default function CACCardClient({ historico = [] }) {
               <button
                 type="button"
                 onClick={() => setSelectedIndex(ultimoIndex)}
-                className="cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold bg-blue-200 text-blue-600 transition hover:bg-blue-50 dark:text-blue-700 dark:hover:bg-blue-950/50"
+                className="cursor-pointer rounded-lg border border-blue-500/20 bg-blue-500/10 px-2 py-1 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-500/15 dark:text-blue-400 dark:hover:bg-blue-500/20"
               >
                 Último
               </button>
             )}
           </div>
+          </>
         )}
 
         <div className="flex flex-col items-center justify-center border-b border-gray-100 pb-3 pt-0.5 dark:border-neutral-800">
